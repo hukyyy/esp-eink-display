@@ -131,3 +131,22 @@ impl<'a> Drop for Display<'a> {
             .unwrap();
     }
 }
+
+pub fn hard_wrap_text(text: &str, line_length: usize) -> String {
+    text.split_inclusive("\n")
+        .flat_map(|line| {
+            line.split_inclusive(" ")
+                .fold((Vec::new(), 0), |(mut acc, mut current_length), word| {
+                    current_length += word.len();
+                    if current_length > line_length {
+                        acc.push(format!("\n{word}"));
+                        (acc, word.len()) // Reset length to current word
+                    } else {
+                        acc.push(word.to_string());
+                        (acc, current_length)
+                    }
+                })
+                .0 // Extract the Vec from the tuple
+        })
+        .collect()
+}

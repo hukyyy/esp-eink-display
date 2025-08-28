@@ -8,6 +8,7 @@ use log::info;
 use serde::{Deserialize, Serialize};
 use serde_json::Error;
 
+use crate::display::hard_wrap_text;
 use crate::{widgets::Widget, wifi::WifiConnection};
 
 const PROGRAMMING_JOKE_URL: &str = "https://v2.jokeapi.dev/joke/Programming?type=single";
@@ -65,7 +66,7 @@ impl Widget for JokeFullWidget {
         let text_style = TextStyleBuilder::new().baseline(Baseline::Top).build();
 
         Text::with_text_style(
-            &self.data.joke,
+            &hard_wrap_text(&self.data.joke, 32),
             Point::new(10, 50),
             character_style,
             text_style,
