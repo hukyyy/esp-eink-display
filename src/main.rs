@@ -1,3 +1,6 @@
+use embedded_graphics::image::{Image, ImageRaw};
+use embedded_graphics::prelude::Point;
+#[cfg(feature = "graphics")]
 use epd_waveshare::color::Color;
 use esp_idf_svc::eventloop::EspSystemEventLoop;
 use esp_idf_svc::hal::{gpio::Level, peripherals::Peripherals};
@@ -16,6 +19,7 @@ mod wifi;
 use crate::display::{ControlPins, Display, SpiPins};
 use crate::internal_led::{InternalLed, LedProgram};
 use crate::layouts::JokeLayout;
+use crate::widgets::ferris::FerrisWidget;
 use crate::widgets::Widget;
 
 fn main() -> anyhow::Result<()> {
@@ -54,15 +58,25 @@ fn main() -> anyhow::Result<()> {
 
     let mut display = Display::new(peripherals.spi2, spi_pins, control_pins)?;
 
-    let mut joke_layout = JokeLayout::new();
-
     info!("Clearing display");
     display.clear_display(Color::Black)?;
     info!("Updating display");
     display.update_and_display()?;
 
+    // ============= MAIN ==============
+
+    let mut joke_layout = JokeLayout::new();
+    let ferris = FerrisWidget::new();
+
+    thread::sleep(Duration::from_millis(2000));
+
+    let data = include_bytes!("../assets/img/ferris.raw");
+    let raw_image = ImageRaw::<Color>::new(data, 460);
+    let image = Image::new(&raw_image, Point::zero());
+    display.update_and_display();
+
     loop {
-        thread::sleep(Duration::from_millis(5000));
+        thread::sleep(Duration::from_millis(10_000));
 
         info!("Getting joke...");
         joke_layout.refresh_data(&mut wifi_connection);
