@@ -1,6 +1,7 @@
 use epd_waveshare::epd7in5_v2::Display7in5;
 
 pub mod joke;
+pub mod transit_data;
 
 use crate::wifi::WifiConnection;
 
